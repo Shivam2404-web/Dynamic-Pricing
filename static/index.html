@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamic Pricing App</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+
+        <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">
+            Dynamic Pricing System 🚀
+        </h2>
+
+        <!-- Inputs -->
+        <div class="space-y-4">
+
+            <input type="number" id="price" placeholder="Enter Price"
+                class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+            <input type="number" id="month" placeholder="Enter Month (1-12)"
+                class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+            <input type="number" id="day" placeholder="Enter Day (1-31)"
+                class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+            <select id="category"
+                class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <option value="Electronics">Electronics</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Beauty">Beauty</option>
+            </select>
+
+            <button onclick="getPrice()"
+                class="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition">
+                Get Best Price
+            </button>
+        </div>
+
+        <!-- Result -->
+        <div id="result"
+            class="mt-6 text-center text-lg font-semibold text-green-600">
+        </div>
+
+    </div>
+
+    <script>
+        async function getPrice() {
+            const data = {
+                price: parseFloat(document.getElementById("price").value),
+                month: parseInt(document.getElementById("month").value),
+                day: parseInt(document.getElementById("day").value),
+                category: document.getElementById("category").value
+            };
+
+            const response = await fetch("/predict-price", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            document.getElementById("result").innerText =
+                `Best Price: ₹${result.best_price} | Max Revenue: ₹${result.max_revenue.toFixed(2)}`;
+        }
+    </script>
+
+</body>
+</html>
